@@ -481,7 +481,7 @@
   </div>
 
   <footer class="note">
-    ※ 채점은 동기·과정·결과·성장 4단계 구성, 구체성, 문체를 기준으로 한 자동 분석(참고용)이며,
+    ※ 채점은 동기·과정·결과·성장 4단계 구성과 구체성을 기준으로 한 자동 분석(참고용)이며,
     실제 학생부 세특 평가 기준과 완전히 동일하지 않을 수 있습니다.
   </footer>
 
@@ -656,7 +656,7 @@
     const len = trimmed.length;
     if(len < 30) return { insufficient:true, len };
 
-    const lenScore = len>=200?15:len>=120?12:len>=60?9:5;
+    const lenScore = len>=200?35:len>=120?28:len>=60?21:12;
     const stageResults = getStageResults(trimmed);
     let structScore = 0;
     Object.values(stageResults).forEach(hit => { if(hit) structScore += 10; });
@@ -666,16 +666,8 @@
     let specScore = specHits>=5?20:specHits>=3?15:specHits>=1?8:0;
     if(hasNumber) specScore = Math.min(25, specScore+5);
 
-    let styleScore = 0;
-    const firstPerson = /(저는|제가|나는|내가)/.test(trimmed);
-    if(!firstPerson) styleScore += 5;
-    const endsFormal = /(함|됨|보임|드러남|사례임|성장임)\.?\s*$/.test(trimmed);
-    if(endsFormal) styleScore += 10;
-    const careerCount = (trimmed.match(/진로|희망\s?전공|지망/g)||[]).length;
-    if(careerCount<=2) styleScore += 5;
-
-    const total = Math.min(100, lenScore+structScore+specScore+styleScore);
-    return {insufficient:false, len, total, lenScore, structScore, specScore, styleScore, stageResults, specHits, hasNumber, firstPerson, endsFormal, careerCount};
+    const total = Math.min(100, lenScore+structScore+specScore);
+    return {insufficient:false, len, total, lenScore, structScore, specScore, stageResults, specHits, hasNumber};
   }
 
   function updateCounterAndStepper(){
@@ -745,25 +737,12 @@
       (specPass ? '구체적인 활동·자료가 잘 드러나 있어요.' : '수업, 단원, 자료명처럼 구체적인 단어를 더 넣어보세요.') + '</div>';
     checklist.appendChild(specDiv);
 
-    const styleNotes = [];
-    if(result.firstPerson) styleNotes.push('"저는/제가" 같은 1인칭 표현은 빼고 3인칭 관찰 서술로 바꿔보세요.');
-    if(!result.endsFormal) styleNotes.push('마지막 문장은 "~함", "~보임", "~됨"처럼 끝맺어보세요.');
-    if(result.careerCount > 2) styleNotes.push('진로 관련 표현이 다소 많아요. 해당 교과 내용 중심으로 서술하면 더 좋아요.');
-    const stylePass = styleNotes.length === 0;
-    const styleDiv = document.createElement('div');
-    styleDiv.className = 'check-item ' + (stylePass ? 'pass' : 'fail');
-    styleDiv.innerHTML = '<span class="mark">' + (stylePass ? '✅' : '🔲') + '</span>' +
-      '<div class="body"><b>문체</b>' +
-      (stylePass ? '세특 문체에 잘 맞게 작성되었어요.' : styleNotes.join(' ')) + '</div>';
-    checklist.appendChild(styleDiv);
-
     const meta = document.getElementById('metaRow');
     meta.innerHTML =
       '<span>글자수 ' + result.len + '자</span>' +
-      '<span>분량 ' + result.lenScore + '/15</span>' +
+      '<span>분량 ' + result.lenScore + '/35</span>' +
       '<span>구조 ' + result.structScore + '/40</span>' +
-      '<span>구체성 ' + result.specScore + '/25</span>' +
-      '<span>문체 ' + result.styleScore + '/20</span>';
+      '<span>구체성 ' + result.specScore + '/25</span>';
 
     const nickname = document.getElementById('nickname').value.trim();
     if(result.total > bestScore){
